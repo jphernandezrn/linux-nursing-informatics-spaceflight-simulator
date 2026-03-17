@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux-Based Nursing Informatics for Spaceflight</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 0; background: radial-gradient(circle at top, #143055 0%, #081321 42%, #030712 100%); color: #e6eef8; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 22px; }
+h1 { margin: 0 0 8px 0; font-size: 32px; letter-spacing: 0.05em; color: #f8fbff; text-transform: uppercase; }
+p.lead { margin: 0 0 14px 0; line-height: 1.6; color: #b7c7dc; max-width: 1120px; }
+.topbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px 0; }
+.pill, .status { display: inline-block; padding: 6px 10px; border-radius: 999px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; border: 1px solid rgba(125,211,252,0.22); background: rgba(8,18,33,0.88); color: #93c5fd; }
+.status { color: #86efac; border-color: rgba(134,239,172,0.28); box-shadow: 0 0 10px rgba(34,197,94,0.18); }
+.panel { display: grid; grid-template-columns: 320px 1fr; gap: 18px; }
+.controls, .viz { background: linear-gradient(180deg, rgba(13,24,40,0.97) 0%, rgba(7,13,24,0.99) 100%); border-radius: 18px; box-shadow: 0 18px 44px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(125,211,252,0.12); padding: 18px; border: 1px solid rgba(96,165,250,0.22); }
+.group { margin-bottom: 18px; }
+.group h3 { margin: 0 0 8px 0; font-size: 15px; color: #93c5fd; letter-spacing: 0.09em; text-transform: uppercase; }
+label { display: block; margin: 8px 0 4px 0; font-size: 13px; color: #d9e7f7; letter-spacing: 0.02em; }
+input[type=range] { width: 100%; accent-color: #38bdf8; }
+.small { font-size: 13px; color: #8fa6c2; line-height: 1.5; }
+.value { font-weight: bold; color: #67e8f9; }
+.telemetry-bar { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 12px; }
+.telemetry-bar span { background: rgba(7,18,33,0.92); border: 1px solid rgba(96,165,250,0.18); border-radius: 10px; padding: 8px 10px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #c7d8ee; text-align: center; }
+svg { width: 100%; height: 640px; background: radial-gradient(circle at 50% 18%, rgba(30,64,175,0.24) 0%, rgba(8,16,30,0.96) 54%, rgba(2,6,23,1) 100%); border-radius: 14px; border: 1px solid rgba(125,211,252,0.18); }
+.node { cursor: pointer; }
+.node rect { stroke: #7dd3fc; stroke-width: 1.7; rx: 16; ry: 16; filter: drop-shadow(0 0 10px rgba(56,189,248,0.18)); }
+.edge { stroke: #60a5fa; stroke-width: 3; fill: none; marker-end: url(#arrow); opacity: 0.92; }
+.edge.mod { stroke-dasharray: 8 7; opacity: 0.8; }
+.node text { fill: #e0f2fe; }
+.caption { fill: #93c5fd; }
+.metrics { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; margin-top: 14px; }
+.metric { background: linear-gradient(180deg, rgba(9,18,33,0.96) 0%, rgba(6,12,24,0.99) 100%); border: 1px solid rgba(96,165,250,0.22); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 92px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02), 0 0 18px rgba(8,47,73,0.14); }
+.metric .k { font-size: 11px; color: #8ca4c4; min-height: 34px; display: flex; align-items: flex-start; text-transform: uppercase; letter-spacing: 0.08em; }
+.metric .v { font-size: 26px; font-weight: bold; margin-top: 8px; line-height: 1; color: #67e8f9; text-shadow: 0 0 10px rgba(103,232,249,0.16); }
+.detail { margin-top: 14px; background: linear-gradient(180deg, rgba(9,18,33,0.97) 0%, rgba(6,12,24,1) 100%); border-radius: 12px; padding: 14px; border: 1px solid rgba(96,165,250,0.22); min-height: 88px; color: #dbeafe; line-height: 1.6; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02); }
+.footer { margin-top: 14px; color: #d7e4f5; font-size: 12px; background: rgba(10,22,39,0.92); border: 1px solid rgba(96,165,250,0.2); border-left: 5px solid #38bdf8; border-radius: 12px; padding: 12px 14px; line-height: 1.6; }
+.figure-footer { margin-top: 12px; padding: 14px 18px; border-top: 1px solid rgba(148,163,184,0.25); color: #bfd2ea; font-size: 12px; line-height: 1.6; text-align: center; background: rgba(5,10,20,0.62); }
+.figure-footer .credit-label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: #7dd3fc; margin-bottom: 4px; font-weight: bold; }
+a { color: #7dd3fc; }
+button { background: linear-gradient(180deg, #1d4ed8 0%, #0f3c9c 100%); color: white; border: 1px solid rgba(147,197,253,0.35); border-radius: 10px; padding: 10px 14px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.06em; box-shadow: 0 0 18px rgba(29,78,216,0.28); }
+button:hover { background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%); }
+.module-header { display: flex; justify-content: space-between; align-items: center; margin: -2px 0 14px 0; padding: 0 2px 10px 2px; border-bottom: none !important; font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #9fb7d6; }
+.section-label { margin: 14px 0 8px 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: #7dd3fc; }
+.warn, .nominal { padding: 4px 8px; border-radius: 999px; font-size: 10px; border: 1px solid rgba(255,255,255,0.14); }
+.warn { color: #facc15; background: rgba(120,83,9,0.24); box-shadow: 0 0 12px rgba(250,204,21,0.08); }
+.nominal { color: #86efac; background: rgba(20,83,45,0.24); box-shadow: 0 0 12px rgba(34,197,94,0.08); }
+.controls, .viz, .metric, .detail, .footer { position: relative; overflow: hidden; }
+.controls::before, .viz::before, .metric::before, .detail::before, .footer::before { content: ""; position: absolute; inset: 10px; border: 1px solid rgba(125,211,252,0.06); border-radius: 12px; pointer-events: none; }
+.metric { clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+.telemetry-bar span { position: relative; }
+.telemetry-bar span::after { content: none !important; display: none !important; width: 0 !important; height: 0 !important; box-shadow: none !important; background: transparent !important; }
+button { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+.state-nominal .status-banner { background: rgba(20,83,45,0.22); color: #86efac; border-color: rgba(134,239,172,0.35); }
+.state-caution .status-banner { background: rgba(120,83,9,0.20); color: #facc15; border-color: rgba(250,204,21,0.35); }
+.state-alert .status-banner { background: rgba(127,29,29,0.22); color: #fca5a5; border-color: rgba(248,113,113,0.38); }
+.status-banner { margin: 0 0 14px 0; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(96,165,250,0.22); font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; background: rgba(8,18,33,0.9); }
+.state-caution .controls, .state-caution .viz, .state-caution .metric, .state-caution .detail, .state-caution .footer { box-shadow: 0 0 0 1px rgba(250,204,21,0.10), 0 18px 44px rgba(0,0,0,0.45), 0 0 22px rgba(250,204,21,0.08), inset 0 0 0 1px rgba(125,211,252,0.08); }
+.state-alert .controls, .state-alert .viz, .state-alert .metric, .state-alert .detail, .state-alert .footer { box-shadow: 0 0 0 1px rgba(248,113,113,0.12), 0 18px 44px rgba(0,0,0,0.45), 0 0 24px rgba(248,113,113,0.12), inset 0 0 0 1px rgba(125,211,252,0.06); }
+.state-caution .node rect { stroke: #facc15; }
+.state-alert .node rect { stroke: #f87171; }
+.state-caution .edge { stroke: #f59e0b; }
+.state-alert .edge { stroke: #ef4444; }
+.state-caution .telemetry-bar span::after { content: none !important; display: none !important; box-shadow: none !important; background: transparent !important; }
+.state-alert .telemetry-bar span::after { content: none !important; display: none !important; box-shadow: none !important; background: transparent !important; }
+.state-caution .warn, .state-caution .nominal { color: #facc15; background: rgba(120,83,9,0.24); }
+.state-alert .warn, .state-alert .nominal { color: #fca5a5; background: rgba(127,29,29,0.26); }
+.mode-nominal { color: #86efac !important; background: rgba(20,83,45,0.24) !important; border: 1px solid rgba(134,239,172,0.35) !important; box-shadow: 0 0 12px rgba(34,197,94,0.18); }
+.mode-caution { color: #facc15 !important; background: rgba(120,83,9,0.24) !important; border: 1px solid rgba(250,204,21,0.35) !important; box-shadow: 0 0 12px rgba(250,204,21,0.18); }
+.mode-alert { color: #fca5a5 !important; background: rgba(127,29,29,0.28) !important; border: 1px solid rgba(248,113,113,0.40) !important; box-shadow: 0 0 14px rgba(248,113,113,0.22); }
+.mode-autonomous { color: #c4b5fd !important; background: rgba(76,29,149,0.28) !important; border: 1px solid rgba(167,139,250,0.42) !important; box-shadow: 0 0 14px rgba(139,92,246,0.24); }
+.state-caution .metric .v { color: #fde68a; text-shadow: 0 0 10px rgba(250,204,21,0.18); }
+.state-alert .metric .v { color: #fecaca; text-shadow: 0 0 10px rgba(248,113,113,0.18); }
+.state-caution svg { border-color: rgba(250,204,21,0.28); }
+.state-alert svg { border-color: rgba(248,113,113,0.30); }
+.pill-nominal { color: #86efac !important; border-color: rgba(134,239,172,0.35) !important; background: rgba(20,83,45,0.22) !important; box-shadow: 0 0 10px rgba(34,197,94,0.14); }
+.pill-caution { color: #facc15 !important; border-color: rgba(250,204,21,0.38) !important; background: rgba(120,83,9,0.24) !important; box-shadow: 0 0 10px rgba(250,204,21,0.16); }
+.pill-alert { color: #fca5a5 !important; border-color: rgba(248,113,113,0.42) !important; background: rgba(127,29,29,0.26) !important; box-shadow: 0 0 12px rgba(248,113,113,0.18); }
+.pill-autonomous { color: #c4b5fd !important; border-color: rgba(167,139,250,0.42) !important; background: rgba(76,29,149,0.26) !important; box-shadow: 0 0 12px rgba(139,92,246,0.18); }
+@keyframes autonomousBreath { 0% { box-shadow: 0 0 8px rgba(139,92,246,0.14); transform: scale(1); } 50% { box-shadow: 0 0 18px rgba(139,92,246,0.30); transform: scale(1.02); } 100% { box-shadow: 0 0 8px rgba(139,92,246,0.14); transform: scale(1); } }
+@keyframes cautionPulse { 0% { box-shadow: 0 0 8px rgba(250,204,21,0.10); } 50% { box-shadow: 0 0 18px rgba(250,204,21,0.30); } 100% { box-shadow: 0 0 8px rgba(250,204,21,0.10); } }
+@keyframes alertPulse { 0% { box-shadow: 0 0 8px rgba(248,113,113,0.12); } 50% { box-shadow: 0 0 22px rgba(248,113,113,0.34); } 100% { box-shadow: 0 0 8px rgba(248,113,113,0.12); } }
+.mode-autonomous, .pill-autonomous { animation: autonomousBreath 3.6s ease-in-out infinite; }
+.mode-caution, .pill-caution { animation: cautionPulse 1.9s ease-in-out infinite; }
+.mode-alert, .pill-alert { animation: alertPulse 1.2s ease-in-out infinite; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Linux-Based Nursing Informatics for Spaceflight</h1><div id="statusBanner" class="status-banner">System state nominal</div><div class="topbar"><span id="flightUiPill" class="pill">Flight Software UI</span><span id="issPill" class="pill">ISS Telemetry Panel</span><span id="clinicalPill" class="pill">Autonomous Clinical Systems</span><span id="edgePill" class="pill">Edge Compute Ready</span><span id="linkStatus" class="status">Link stable</span></div>
+  <p class="lead">This interactive model reflects the development of a Linux-based conceptual architecture for autonomous nursing informatics in spaceflight, with emphasis on integration, resilience, and decision support. Move the sliders to see how system preparation, backup safety features, fast response, privacy protection, radiation exposure, and workload may influence health data use, care support, and mission resilience.</p>
+  <div class="panel" style="margin-top:18px;">
+    <div class="controls"><div class="module-header"><span>Control Module</span><span class="warn">Advisory</span></div>
+      <div class="group">
+        <h3>System preparation</h3>
+        <label>Reducing complexity <span id="minVal" class="value">70</span></label>
+        <input id="minimize" type="range" min="0" max="100" value="70">
+        <label>Fast and timely response <span id="rtVal" class="value">60</span></label>
+        <input id="realtime" type="range" min="0" max="100" value="60">
+        <label>Backup safety features <span id="redVal" class="value">75</span></label>
+        <input id="redundancy" type="range" min="0" max="100" value="75">
+        <label>Privacy and security protection <span id="secVal" class="value">65</span></label>
+        <input id="security" type="range" min="0" max="100" value="65">
+      </div>
+      <div class="group">
+        <h3>Mission conditions</h3>
+        <label>Radiation exposure <span id="radVal" class="value">45</span></label>
+        <input id="radiation" type="range" min="0" max="100" value="45">
+        <label>Health care and data workload <span id="loadVal" class="value">68</span></label>
+        <input id="workload" type="range" min="0" max="100" value="68">
+      </div>
+      <div class="group">
+        <h3>Overall score interpretation</h3>
+        <p class="small" style="margin:0 0 6px 0;">80 to 100 → very strong support</p>
+        <p class="small" style="margin:0 0 6px 0;">65 to 79 → strong but not fully optimized support</p>
+        <p class="small" style="margin:0 0 6px 0;">50 to 64 → moderate support</p>
+        <p class="small" style="margin:0 0 6px 0;">35 to 49 → limited support</p>
+        <p class="small" style="margin:0;">0 to 34 → weak support</p>
+        <p class="small" style="margin-top:10px; line-height:1.55; color:#c9d7e8;">These scores are estimated from the sliders above. <b>System reliability</b> increases with reducing complexity, fast and timely response, backup safety features, and privacy and security protection, and decreases as radiation exposure rises. <b>Nursing informatics readiness</b> is based on system reliability, health care and data workload capacity, privacy and security protection, reducing complexity, and lower radiation exposure. <b>Care support score</b> is based mostly on nursing informatics readiness, with additional contribution from fast and timely response, backup safety features, privacy and security protection, and lower radiation exposure. <b>Mission resilience</b> is estimated from system reliability, care support score, privacy and security protection, backup safety features, and lower radiation exposure. <b>Overall score</b> combines system reliability, nursing informatics readiness, care support score, and mission resilience into one summary estimate.</p>
+      </div>
+      <div class="group">
+        <button id="resetBtn">Reset scenario</button>
+        <p class="small" style="margin-top:10px;">Click any box in the diagram for a plain language explanation of how it supports nursing informatics in space.</p>
+      </div>
+    </div>
+    <div class="viz"><div class="module-header"><span>Telemetry Visualization</span><span id="telemetryModeBadge" class="nominal">Nominal</span></div><div class="telemetry-bar"><span id="nodeHealth">Node Health NOMINAL</span><span id="telemetrySync">Telemetry Sync 99.4%</span><span id="radiationWatch">Radiation Watch Active</span><span id="clinicalBus">Clinical Bus Secure</span></div>
+      <svg viewBox="0 0 980 640" preserveAspectRatio="xMidYMid meet"><rect x="16" y="16" width="948" height="608" fill="none" stroke="rgba(125,211,252,0.22)" stroke-width="2" rx="14"></rect><rect x="28" y="28" width="924" height="584" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1" rx="10"></rect><circle cx="74" cy="39" r="5" fill="#86efac"></circle><circle cx="92" cy="39" r="5" fill="#facc15"></circle><circle cx="110" cy="39" r="5" fill="#fb7185"></circle><path d="M40 52 H940" stroke="rgba(125,211,252,0.15)" stroke-width="1"></path><path d="M40 595 H940" stroke="rgba(125,211,252,0.15)" stroke-width="1"></path><path d="M55 35 h110" stroke="rgba(125,211,252,0.22)" stroke-width="4"></path><path d="M815 35 h110" stroke="rgba(125,211,252,0.22)" stroke-width="4"></path>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+          </marker>
+        </defs>
+        <path id="edge1" class="edge" d="M 190 150 C 260 150, 280 150, 350 150"></path>
+        <path id="edge2" class="edge" d="M 500 150 C 570 150, 590 150, 660 150"></path>
+        <path id="edge3" class="edge" d="M 810 150 C 860 150, 875 150, 925 150"></path>
+        <path id="edge4" class="edge mod" d="M 425 430 C 425 330, 425 270, 425 210"></path>
+        <path id="edge5" class="edge mod" d="M 735 430 C 735 340, 735 275, 735 220"></path>
+
+        <g class="node" data-node="needs">
+          <rect x="30" y="80" width="160" height="140" fill="rgba(18,48,84,0.9)"></rect>
+          <text x="110" y="118" text-anchor="middle" font-size="24" font-weight="bold">Space Care</text>
+          <text x="110" y="146" text-anchor="middle" font-size="24" font-weight="bold">Needs</text>
+          <text x="110" y="176" text-anchor="middle" font-size="14">Communication delay</text>
+          <text x="110" y="196" text-anchor="middle" font-size="14">Crew isolation</text>
+          <text x="110" y="216" text-anchor="middle" font-size="14">Radiation risk</text>
+        </g>
+
+        <g class="node" data-node="linux">
+          <rect x="350" y="80" width="150" height="140" fill="rgba(18,62,58,0.9)"></rect>
+          <text x="425" y="118" text-anchor="middle" font-size="22" font-weight="bold">Prepared Linux</text>
+          <text x="425" y="146" text-anchor="middle" font-size="22" font-weight="bold">System</text>
+          <text x="425" y="176" text-anchor="middle" font-size="14">Tailored setup</text>
+          <text x="425" y="196" text-anchor="middle" font-size="14">Medical device links</text>
+          <text x="425" y="216" text-anchor="middle" font-size="14">Protected records</text>
+        </g>
+
+        <g class="node" data-node="informatics">
+          <rect x="660" y="80" width="150" height="140" fill="rgba(84,58,18,0.9)"></rect>
+          <text x="735" y="118" text-anchor="middle" font-size="22" font-weight="bold">Nursing</text>
+          <text x="735" y="146" text-anchor="middle" font-size="22" font-weight="bold">Informatics</text>
+          <text x="735" y="176" text-anchor="middle" font-size="14">Health sensors</text>
+          <text x="735" y="196" text-anchor="middle" font-size="14">Care guidance</text>
+          <text x="735" y="216" text-anchor="middle" font-size="14">Shared health data</text>
+        </g>
+
+        <g class="node" data-node="outcomes">
+          <rect x="820" y="80" width="130" height="140" fill="rgba(73,27,46,0.92)"></rect>
+          <text x="885" y="118" text-anchor="middle" font-size="22" font-weight="bold">Care</text>
+          <text x="885" y="146" text-anchor="middle" font-size="22" font-weight="bold">Outcomes</text>
+          <text x="885" y="176" text-anchor="middle" font-size="14">Safer care</text>
+          <text x="885" y="196" text-anchor="middle" font-size="14">More independent care</text>
+          <text x="885" y="216" text-anchor="middle" font-size="14">Reliable support</text>
+        </g>
+
+        <g class="node" data-node="system">
+          <rect x="330" y="430" width="190" height="120" fill="rgba(28,33,72,0.92)"></rect>
+          <text x="425" y="462" text-anchor="middle" font-size="20" font-weight="bold">System Limits</text>
+          <text x="425" y="492" text-anchor="middle" font-size="14">Timing limits</text>
+          <text x="425" y="512" text-anchor="middle" font-size="14">Need for careful testing</text>
+          <text x="425" y="532" text-anchor="middle" font-size="14">Maintenance effort</text>
+        </g>
+
+        <g class="node" data-node="environment">
+          <rect x="640" y="430" width="190" height="120" fill="rgba(28,33,72,0.92)"></rect>
+          <text x="735" y="462" text-anchor="middle" font-size="20" font-weight="bold">Space Environment</text>
+          <text x="735" y="488" text-anchor="middle" font-size="20" font-weight="bold">Factors</text>
+          <text x="735" y="518" text-anchor="middle" font-size="14">Data errors and faults</text>
+          <text x="735" y="538" text-anchor="middle" font-size="14">Equipment wear</text>
+        </g>
+      </svg>
+
+      <div class="section-label">Mission Readouts</div><div class="metrics">
+        <div class="metric"><div class="k">System reliability</div><div id="relOut" class="v">0</div></div>
+        <div class="metric"><div class="k">Nursing informatics readiness</div><div id="infOut" class="v">0</div></div>
+        <div class="metric"><div class="k">Care support score</div><div id="clinOut" class="v">0</div></div>
+        <div class="metric"><div class="k">Mission resilience</div><div id="misOut" class="v">0</div></div><div class="metric"><div class="k">Overall score</div><div id="overallOut" class="v">0</div></div>
+      </div>
+
+      <div class="section-label">System Interpretation</div><div id="detail" class="detail">Select a box or move a slider to explore how Linux may support nursing informatics in space.</div>
+      <div class="section-label">Operational Notes</div><div class="footer"><strong>Disclaimer:</strong> these scores are conceptual model based indicators intended for educational and analytical interpretation. They illustrate that system preparation and mission conditions may influence nursing informatics performance in space, but they do not represent validated clinical predictions or operational mission measurements.</div>
+    </div>
+  </div>
+</div>
+<script>
+const defaults = { minimize: 70, realtime: 60, redundancy: 75, security: 65, radiation: 45, workload: 68 };
+const nodeText = {
+  needs: 'Space care needs shape the whole system. Astronaut health support must work even when the crew is isolated, communication with Earth is delayed, and the environment is risky.',
+  linux: 'The prepared Linux system is the digital foundation. It connects devices, protects records, supports quick responses, and uses backup features so health tools can keep working during the mission.',
+  informatics: 'Nursing informatics functions include collecting health sensor data, organizing records, sharing information across tools, guiding care decisions, and helping the crew manage health tasks safely.',
+  outcomes: 'Care outcomes improve when the Linux based system is dependable enough to support timely health information, safer care workflows, and reliable mission operations.',
+  system: 'System limits include how hard the system is to test, how much upkeep it needs, and whether it can respond quickly enough for time sensitive health tasks.',
+  environment: 'Space environment factors include radiation, data corruption, equipment wear, and communication problems that can weaken health information support.'
+};
+function clampNumber(numVal) {
+  return Math.max(0, Math.min(100, numVal));
+}
+function updateScene() {
+  const minimizeVal = Number(document.getElementById('minimize').value);
+  const realtimeVal = Number(document.getElementById('realtime').value);
+  const redundancyVal = Number(document.getElementById('redundancy').value);
+  const securityVal = Number(document.getElementById('security').value);
+  const radiationVal = Number(document.getElementById('radiation').value);
+  const workloadVal = Number(document.getElementById('workload').value);
+  document.getElementById('minVal').textContent = minimizeVal;
+  document.getElementById('rtVal').textContent = realtimeVal;
+  document.getElementById('redVal').textContent = redundancyVal;
+  document.getElementById('secVal').textContent = securityVal;
+  document.getElementById('radVal').textContent = radiationVal;
+  document.getElementById('loadVal').textContent = workloadVal;
+  const systemReliability = clampNumber(0.28 * minimizeVal + 0.22 * realtimeVal + 0.30 * redundancyVal + 0.20 * securityVal - 0.35 * radiationVal + 8);
+  const informaticsReadiness = clampNumber(0.35 * systemReliability + 0.35 * workloadVal + 0.15 * securityVal + 0.10 * minimizeVal - 0.20 * radiationVal + 10);
+  const careSupport = clampNumber(0.45 * informaticsReadiness + 0.20 * realtimeVal + 0.20 * redundancyVal + 0.10 * securityVal - 0.15 * radiationVal + 5);
+  const missionResilience = clampNumber(0.40 * systemReliability + 0.30 * careSupport + 0.15 * securityVal + 0.10 * redundancyVal - 0.15 * radiationVal + 6);
+  const overallScore = clampNumber(0.30 * systemReliability + 0.25 * informaticsReadiness + 0.25 * careSupport + 0.20 * missionResilience);
+  document.getElementById('relOut').textContent = Math.round(systemReliability);
+  document.getElementById('infOut').textContent = Math.round(informaticsReadiness);
+  document.getElementById('clinOut').textContent = Math.round(careSupport);
+  document.getElementById('misOut').textContent = Math.round(missionResilience);
+  document.getElementById('overallOut').textContent = Math.round(overallScore);
+  const edge1 = document.getElementById('edge1');
+  const edge2 = document.getElementById('edge2');
+  const edge3 = document.getElementById('edge3');
+  const edge4 = document.getElementById('edge4');
+  const edge5 = document.getElementById('edge5');
+  edge1.style.strokeWidth = String(2 + systemReliability / 25);
+  edge2.style.strokeWidth = String(2 + informaticsReadiness / 25);
+  edge3.style.strokeWidth = String(2 + missionResilience / 25);
+  edge4.style.strokeWidth = String(2 + (100 - realtimeVal) / 35 + radiationVal / 60);
+  edge5.style.strokeWidth = String(2 + radiationVal / 25);
+  edge1.style.opacity = String(0.45 + systemReliability / 180);
+  edge2.style.opacity = String(0.45 + informaticsReadiness / 180);
+  edge3.style.opacity = String(0.45 + missionResilience / 180);
+  edge4.style.opacity = String(0.35 + (100 - realtimeVal) / 180);
+  edge5.style.opacity = String(0.35 + radiationVal / 180);
+  let interpretationText = '';
+  if (overallScore >= 80) { interpretationText = 'Theoretical interpretation: very strong support. The model suggests the system is highly prepared to support nursing informatics, dependable care processes, and mission continuity under current conditions.'; }
+  else if (overallScore >= 65) { interpretationText = 'Theoretical interpretation: strong but not fully optimized support. The model suggests generally reliable nursing informatics performance, although some pressure points may still limit ideal care support.'; }
+  else if (overallScore >= 50) { interpretationText = 'Theoretical interpretation: moderate support. The model suggests workable nursing informatics performance, but meaningful vulnerabilities remain and should be monitored.'; }
+  else if (overallScore >= 35) { interpretationText = 'Theoretical interpretation: limited support. The model suggests the care information environment may struggle under mission demands and would benefit from stronger preparation or risk reduction.'; }
+  else { interpretationText = 'Theoretical interpretation: weak support. The model suggests substantial risk to dependable nursing informatics performance, indicating a need for major system improvement.'; }
+  document.getElementById('detail').innerHTML = '<strong>Current scenario:</strong> system reliability is ' + Math.round(systemReliability) + ', nursing informatics readiness is ' + Math.round(informaticsReadiness) + ', care support is ' + Math.round(careSupport) + ', mission resilience is ' + Math.round(missionResilience) + ', and the overall score is ' + Math.round(overallScore) + '.<br><br><strong>Theoretical interpretation:</strong> ' + interpretationText.replace('Theoretical interpretation: ', '');
+  const rootWrap = document.querySelector('.wrap');
+  const statusBanner = document.getElementById('statusBanner');
+  rootWrap.classList.remove('state-nominal');
+  rootWrap.classList.remove('state-caution');
+  rootWrap.classList.remove('state-alert');
+  const stressIndex = Math.round((100 - overallScore) + radiationVal * 0.35 + Math.max(0, 55 - redundancyVal) * 0.25 + Math.max(0, 55 - securityVal) * 0.20);
+  if (overallScore < 45 || radiationVal > 70 || stressIndex > 95) {
+    rootWrap.classList.add('state-alert');
+    statusBanner.textContent = 'System state alert   elevated mission stress detected';
+  } else if (overallScore < 65 || radiationVal > 45 || stressIndex > 65) {
+    rootWrap.classList.add('state-caution');
+    statusBanner.textContent = 'System state caution   watch reliability and exposure conditions';
+  } else {
+    rootWrap.classList.add('state-nominal');
+    statusBanner.textContent = 'System state nominal   operating within expected mission envelope';
+  }
+  const telemetrySync = Math.max(72.0, Math.min(99.9, 71.5 + 0.16 * systemReliability + 0.10 * informaticsReadiness + 0.08 * missionResilience + 0.06 * securityVal + 0.05 * redundancyVal - 0.10 * radiationVal));
+  document.getElementById('telemetrySync').textContent = 'Telemetry Sync ' + telemetrySync.toFixed(1) + '%';
+  let nodeHealthText = 'Node Health NOMINAL';
+  if (overallScore < 45 || systemReliability < 45 || missionResilience < 45) { nodeHealthText = 'Node Health DEGRADED'; }
+  else if (overallScore < 65 || systemReliability < 60 || missionResilience < 60) { nodeHealthText = 'Node Health WATCH'; }
+  document.getElementById('nodeHealth').textContent = nodeHealthText;
+  let radiationText = 'Radiation Watch Active';
+  if (radiationVal >= 70) { radiationText = 'Radiation Watch SEVERE'; }
+  else if (radiationVal >= 45) { radiationText = 'Radiation Watch ELEVATED'; }
+  else if (radiationVal <= 20) { radiationText = 'Radiation Watch LOW'; }
+  document.getElementById('radiationWatch').textContent = radiationText;
+  let busText = 'Clinical Bus Secure';
+  if (securityVal < 45 || overallScore < 45) { busText = 'Clinical Bus VULNERABLE'; }
+  else if (securityVal < 65 || overallScore < 65) { busText = 'Clinical Bus MONITORED'; }
+  document.getElementById('clinicalBus').textContent = busText;
+  let flightUiText = 'Flight Software UI READY';
+  if (overallScore < 45 || systemReliability < 45) { flightUiText = 'Flight Software UI DEGRADED'; }
+  else if (overallScore < 65 || systemReliability < 60) { flightUiText = 'Flight Software UI MONITORED'; }
+  document.getElementById('flightUiPill').textContent = flightUiText;
+  let issText = 'ISS Telemetry Panel SYNCHRONIZED';
+  if (telemetrySync < 84 || missionResilience < 45) { issText = 'ISS Telemetry Panel DEGRADED'; }
+  else if (telemetrySync < 93 || missionResilience < 60) { issText = 'ISS Telemetry Panel WATCH'; }
+  document.getElementById('issPill').textContent = issText;
+  let clinicalText = 'Autonomous Clinical Systems ACTIVE';
+  if (informaticsReadiness < 45 || careSupport < 45) { clinicalText = 'Autonomous Clinical Systems LIMITED'; }
+  else if (informaticsReadiness < 65 || careSupport < 60) { clinicalText = 'Autonomous Clinical Systems ASSISTED'; }
+  document.getElementById('clinicalPill').textContent = clinicalText;
+  const edgeScore = Math.round(0.34 * minimizeVal + 0.26 * realtimeVal + 0.22 * redundancyVal + 0.18 * securityVal - 0.16 * radiationVal);
+  let edgeText = 'Edge Compute Ready';
+  if (edgeScore >= 72) { edgeText = 'Edge Compute ACTIVE'; }
+  else if (edgeScore >= 52) { edgeText = 'Edge Compute LIMITED'; }
+  else { edgeText = 'Edge Compute OFFLINE'; }
+  document.getElementById('edgePill').textContent = edgeText;
+  let linkText = 'Link stable';
+  if (telemetrySync < 84 || radiationVal > 70 || securityVal < 45) { linkText = 'Link unstable'; }
+  else if (telemetrySync < 93 || radiationVal > 45 || securityVal < 65) { linkText = 'Link monitored'; }
+  document.getElementById('linkStatus').textContent = linkText;
+  const telemetryModeBadge = document.getElementById('telemetryModeBadge');
+  const setPillState = function(elemId, stateName) {
+    const elemRef = document.getElementById(elemId);
+    if (!elemRef) { return; }
+    elemRef.className = (elemRef.id === 'linkStatus' ? 'status ' : 'pill ') + 'pill-' + stateName;
+  };
+  let globalMode = 'nominal';
+  if (overallScore < 45 || radiationVal > 70 || stressIndex > 95) {
+    telemetryModeBadge.textContent = 'Alert';
+    telemetryModeBadge.className = 'mode-alert';
+    globalMode = 'alert';
+  } else if (overallScore < 65 || radiationVal > 45 || stressIndex > 65) {
+    telemetryModeBadge.textContent = 'Caution';
+    telemetryModeBadge.className = 'mode-caution';
+    globalMode = 'caution';
+  } else if (edgeScore >= 72 && informaticsReadiness >= 70 && missionResilience >= 70) {
+    telemetryModeBadge.textContent = 'Autonomous';
+    telemetryModeBadge.className = 'mode-autonomous';
+    globalMode = 'autonomous';
+  } else {
+    telemetryModeBadge.textContent = 'Nominal';
+    telemetryModeBadge.className = 'mode-nominal';
+    globalMode = 'nominal';
+  }
+  let flightState = 'nominal';
+  if (overallScore < 45 || systemReliability < 45) { flightState = 'alert'; }
+  else if (overallScore < 65 || systemReliability < 60) { flightState = 'caution'; }
+  else if (globalMode === 'autonomous') { flightState = 'autonomous'; }
+  setPillState('flightUiPill', flightState);
+  let issState = 'nominal';
+  if (telemetrySync < 84 || missionResilience < 45) { issState = 'alert'; }
+  else if (telemetrySync < 93 || missionResilience < 60) { issState = 'caution'; }
+  else if (globalMode === 'autonomous') { issState = 'autonomous'; }
+  setPillState('issPill', issState);
+  let clinicalState = 'nominal';
+  if (informaticsReadiness < 45 || careSupport < 45) { clinicalState = 'alert'; }
+  else if (informaticsReadiness < 65 || careSupport < 60) { clinicalState = 'caution'; }
+  else if (globalMode === 'autonomous') { clinicalState = 'autonomous'; }
+  setPillState('clinicalPill', clinicalState);
+  let edgeState = 'nominal';
+  if (edgeScore >= 72) { edgeState = 'autonomous'; }
+  else if (edgeScore >= 52) { edgeState = 'caution'; }
+  else { edgeState = 'alert'; }
+  setPillState('edgePill', edgeState);
+  let linkState = 'nominal';
+  if (telemetrySync < 84 || radiationVal > 70 || securityVal < 45) { linkState = 'alert'; }
+  else if (telemetrySync < 93 || radiationVal > 45 || securityVal < 65) { linkState = 'caution'; }
+  else if (globalMode === 'autonomous') { linkState = 'autonomous'; }
+  setPillState('linkStatus', linkState);
+  let nodeState = 'nominal';
+  if (nodeHealthText.indexOf('DEGRADED') !== -1) { nodeState = 'alert'; }
+  else if (nodeHealthText.indexOf('WATCH') !== -1) { nodeState = 'caution'; }
+  else if (globalMode === 'autonomous') { nodeState = 'autonomous'; }
+  setPillState('nodeHealth', nodeState);
+  let radiationState = 'nominal';
+  if (radiationText.indexOf('SEVERE') !== -1) { radiationState = 'alert'; }
+  else if (radiationText.indexOf('ELEVATED') !== -1 || radiationText.indexOf('ACTIVE') !== -1) { radiationState = 'caution'; }
+  else if (radiationText.indexOf('LOW') !== -1 && globalMode === 'autonomous') { radiationState = 'autonomous'; }
+  setPillState('radiationWatch', radiationState);
+  let busState = 'nominal';
+  if (busText.indexOf('VULNERABLE') !== -1) { busState = 'alert'; }
+  else if (busText.indexOf('MONITORED') !== -1) { busState = 'caution'; }
+  else if (globalMode === 'autonomous') { busState = 'autonomous'; }
+  setPillState('clinicalBus', busState);
+  setPillState('telemetrySync', globalMode === 'alert' ? 'alert' : (globalMode === 'caution' ? 'caution' : (telemetrySync >= 98 ? 'autonomous' : 'nominal')));
+}
+document.querySelectorAll('input[type=range]').forEach(function(sliderObj) {
+  sliderObj.addEventListener('input', updateScene);
+});
+document.querySelectorAll('.node').forEach(function(nodeObj) {
+  nodeObj.addEventListener('click', function() {
+    const nodeKey = nodeObj.getAttribute('data-node');
+    document.getElementById('detail').textContent = nodeText[nodeKey];
+  });
+});
+document.getElementById('resetBtn').addEventListener('click', function() {
+  Object.keys(defaults).forEach(function(keyVal) {
+    document.getElementById(keyVal).value = defaults[keyVal];
+  });
+  updateScene();
+});
+updateScene();
+</script>
+<div class="wrap"><div class="figure-footer"><span class="credit-label">Figure credit</span>Interactive visual simulation created by Dr. Joannes Paulus Tolentino Hernandez, Associate Professor of Nursing, on March 16, 2026, at 3:00 PM EDT.<br><span class="credit-label" style="margin-top:10px;">License</span>This work is licensed under the <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License</a>.</div></div>
+</body>
+</html>
