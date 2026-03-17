@@ -20,6 +20,7 @@ An interactive browser-based simulator for exploring **Linux-based nursing infor
 - [Repository Contents](#repository-contents)
 - [Citation](#citation)
 - [Disclaimer](#disclaimer)
+- [License](#license)
 
 ---
 
@@ -175,5 +176,8 @@ Hernandez, J. P. T. (2026, March 16). *Linux-Based Nursing Informatics for Space
 
 This simulator is a **conceptual, theory-informed educational tool**. It is **not** a validated clinical device, operational medical system, or certified mission decision-support platform. Outputs should be interpreted as exploratory simulation results rather than real-world predictions.
 
+---
+
+## License
 
 This work is licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
