@@ -174,3 +174,6 @@ Hernandez, J. P. T. (2026, March 16). *Linux-Based Nursing Informatics for Space
 ## Disclaimer
 
 This simulator is a **conceptual, theory-informed educational tool**. It is **not** a validated clinical device, operational medical system, or certified mission decision-support platform. Outputs should be interpreted as exploratory simulation results rather than real-world predictions.
+
+
+This work is licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
